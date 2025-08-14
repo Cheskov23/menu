@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Menú Semanal</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f8f9fa; margin: 0; }
+  header { background: #28a745; color: white; padding: 1rem; text-align: center; }
+  .day-selector { display: flex; flex-wrap: wrap; background: #e9ecef; position: sticky; top: 0; z-index: 10; }
+  .day-selector button { flex: 1 1 auto; padding: 0.75rem; border: none; background: #dee2e6; cursor: pointer; }
+  .day-selector button.active { background: #28a745; color: white; font-weight: bold; }
+  .content { padding: 1rem; max-width: 900px; margin: 0 auto; }
+  .meal { background: white; margin-bottom: 1rem; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);}
+  .meal.entreno { border-left: 6px solid #28a745; }
+  .meal.descanso { border-left: 6px solid #007bff; }
+  .title { font-weight: bold; margin-bottom: .5rem; font-size: 1.1rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: .5rem; }
+  td, th { padding: .4rem; border-bottom: 1px solid #ddd; vertical-align: top; }
+  th { background: #f1f3f5; text-align: left; width: 140px; }
+  .totales { margin: 1rem 0 2rem; background: #fff; border-left: 6px solid #6c757d; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,.05); }
+  .totales h3 { margin: 0 0 .5rem; font-size: 1rem; color:#333; }
+  .totales p { margin: .2rem 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Menú Semanal</h1>
+  <p>Francisco & Isabel</p>
+</header>
+
+<div class="day-selector" id="daySelector"></div>
+<div class="content" id="menuContent"></div>
+
+<script>
+// ========================
+// MENÚ COMPLETO 7 DÍAS
+// ========================
+const menu = {
+"Lunes (Entreno)": [
+  { comida: "Desayuno", tipo:"entreno", francisco: "Queso fresco batido 0% 200g · Avena 50g · Plátano 120g", macrosF:{kcal:489,P:36,HC:73,G:7}, isabel: "Yogur desnatado 150g · Avena 35g · Plátano 100g", macrosI:{kcal:381,P:17,HC:61,G:6} },
+  { comida: "Snack mañana", tipo:"entreno", francisco: "Pan integral 60g · Atún 70g · Tomate 60g", macrosF:{kcal:304,P:23,HC:36,G:6}, isabel: "Pan integral 50g · Jamón cocido 60g · Tomate 50g", macrosI:{kcal:261,P:18,HC:29,G:7} },
+  { comida: "Comida", tipo:"entreno", francisco: "Pechuga pollo 200g · Arroz 62g · Brócoli 150g · AOVE 10ml", macrosF:{kcal:615,P:55,HC:62,G:16}, isabel: "Pechuga pollo 160g · Arroz 59g · Brócoli 130g · AOVE 10ml", macrosI:{kcal:499,P:42,HC:50,G:14} },
+  { comida: "Batido post", tipo:"entreno", francisco: "Leche semidesnatada 200ml · Whey 30g · Crema arroz 40g", macrosF:{kcal:332,P:27,HC:36,G:7}, isabel: "Leche semidesnatada 150ml · Whey 30g · Crema arroz 30g", macrosI:{kcal:277,P:24,HC:27,G:6} },
+  { comida: "Cena", tipo:"entreno", francisco: "Huevos 2 · Patata 180g · Cebolla 80g · Ensalada 100g · AOVE 5ml", macrosF:{kcal:245,P:16,HC:29,G:10}, isabel: "Huevos 2 · Patata 150g · Cebolla 60g · Ensalada 80g · AOVE 5ml", macrosI:{kcal:228,P:13,HC:10,G:13} }
+],
+"Martes (Entreno)": [
+  { comida: "Desayuno", tipo:"entreno", francisco: "Queso batido 0% 200g · Pan integral 80g · Tomate 60g", macrosF:{kcal:374,P:32,HC:41,G:8}, isabel: "Yogur 150g · Pan integral 60g · Tomate 50g", macrosI:{kcal:300,P:16,HC:40,G:5} },
+  { comida: "Snack mañana", tipo:"entreno", francisco: "Jamón cocido 80g · Manzana 150g", macrosF:{kcal:240,P:20,HC:28,G:3}, isabel: "Jamón cocido 60g · Manzana 120g", macrosI:{kcal:190,P:16,HC:22,G:2} },
+  { comida: "Comida", tipo:"entreno", francisco: "Lomo cerdo 200g · Patata 220g · Judías verdes 150g · AOVE 10ml", macrosF:{kcal:620,P:52,HC:45,G:20}, isabel: "Lomo 160g · Patata 180g · Judías 120g · AOVE 10ml", macrosI:{kcal:490,P:39,HC:35,G:15} },
+  { comida: "Batido post", tipo:"entreno", francisco: "Leche 200ml · Whey 30g · Crema arroz 40g", macrosF:{kcal:332,P:27,HC:36,G:7}, isabel: "Leche 150ml · Whey 30g · Crema arroz 30g", macrosI:{kcal:277,P:24,HC:27,G:6} },
+  { comida: "Cena (legumbre 1/2)", tipo:"entreno", francisco: "Garbanzos cocidos 200g · Atún 70g · Cebolla 60g · Tomate 120g · AOVE 10ml", macrosF:{kcal:430,P:32,HC:44,G:12}, isabel: "Garbanzos 160g · Atún 50g · Cebolla 50g · Tomate 100g · AOVE 10ml", macrosI:{kcal:340,P:24,HC:35,G:11} }
+],
+"Miércoles (Descanso)": [
+  { comida: "Desayuno", tipo:"descanso", francisco: "Queso batido 0% 200g · Avena 40g · Fresas 120g", macrosF:{kcal:360,P:33,HC:44,G:5}, isabel: "Yogur desnatado 150g · Avena 30g · Fresas 100g", macrosI:{kcal:300,P:19,HC:34,G:4} },
+  { comida: "Snack mañana", tipo:"descanso", francisco: "Pan integral 50g · Jamón cocido 60g", macrosF:{kcal:235,P:21,HC:25,G:5}, isabel: "Pan integral 40g · Jamón cocido 50g", macrosI:{kcal:190,P:17,HC:20,G:4} },
+  { comida: "Comida", tipo:"descanso", francisco: "Pasta 75g · Pechuga pollo 180g · Calabacín 150g · AOVE 10ml", macrosF:{kcal:640,P:48,HC:70,G:17}, isabel: "Pasta 60g · Pechuga 140g · Calabacín 130g · AOVE 10ml", macrosI:{kcal:520,P:37,HC:56,G:14} },
+  { comida: "Snack tarde", tipo:"descanso", francisco: "Manzana 150g · Almendras 15g", macrosF:{kcal:165,P:4,HC:20,G:8}, isabel: "Mandarina 160g · Almendras 10g", macrosI:{kcal:150,P:3,HC:18,G:7} },
+  { comida: "Cena", tipo:"descanso", francisco: "Huevos 3 · Champiñón 150g · Pimiento 100g · Pan integral 40g · AOVE 5ml", macrosF:{kcal:395,P:35,HC:30,G:14}, isabel: "Huevos 2 · Champiñón 120g · Pimiento 80g · Pan integral 30g · AOVE 5ml", macrosI:{kcal:290,P:24,HC:22,G:11} }
+],
+"Jueves (Entreno)": [
+  { comida: "Desayuno", tipo:"entreno", francisco: "Queso batido 0% 200g · Avena 45g · Pera 150g", macrosF:{kcal:400,P:34,HC:56,G:5}, isabel: "Yogur 150g · Avena 30g · Pera 120g", macrosI:{kcal:295,P:18,HC:36,G:4} },
+  { comida: "Snack mañana", tipo:"entreno", francisco: "Pan integral 60g · Lomo cerdo plancha 70g cocido", macrosF:{kcal:260,P:23,HC:30,G:6}, isabel: "Pan integral 50g · Lomo 60g cocido", macrosI:{kcal:215,P:20,HC:25,G:4} },
+  { comida: "Comida", tipo:"entreno", francisco: "Arroz 70g · Atún 90g · Huevo 1 · Tomate 150g · AOVE 10ml", macrosF:{kcal:630,P:45,HC:68,G:18}, isabel: "Arroz 55g · Atún 70g · Huevo 1 · Tomate 120g · AOVE 10ml", macrosI:{kcal:520,P:36,HC:55,G:16} },
+  { comida: "Batido post", tipo:"entreno", francisco: "Leche 200ml · Whey 30g · Crema arroz 40g", macrosF:{kcal:332,P:27,HC:36,G:7}, isabel: "Leche 150ml · Whey 30g · Crema arroz 30g", macrosI:{kcal:277,P:24,HC:27,G:6} },
+  { comida: "Cena", tipo:"entreno", francisco: "Tortilla francesa 2huevos · Jamón cocido 60g · Ensalada 150g · Pan integral 40g · AOVE 5ml", macrosF:{kcal:380,P:32,HC:30,G:14}, isabel: "Tortilla 2 huevos · Jamón cocido 50g · Ensalada 120g · Pan 30g · AOVE 5ml", macrosI:{kcal:340,P:26,HC:24,G:13} }
+],
+"Viernes (Descanso)": [
+  { comida: "Desayuno", tipo:"descanso", francisco: "Pan integral 70g · AOVE 10ml · Queso batido 0% 150g", macrosF:{kcal:390,P:20,HC:48,G:14}, isabel: "Pan integral 60g · AOVE 10ml · Yogur 150g", macrosI:{kcal:350,P:14,HC:43,G:14} },
+  { comida: "Snack mañana", tipo:"descanso", francisco: "Plátano 120g · Atún 60g", macrosF:{kcal:210,P:17,HC:27,G:2}, isabel: "Plátano 100g · Atún 50g", macrosI:{kcal:180,P:15,HC:22,G:1} },
+  { comida: "Comida (legumbre 2/2)", tipo:"descanso", francisco: "Lentejas cocidas 250g · Verduras 200g · Huevo duro 1 · AOVE 10ml", macrosF:{kcal:610,P:36,HC:86,G:16}, isabel: "Lentejas 200g · Verduras 160g · Huevo 1 · AOVE 10ml", macrosI:{kcal:500,P:28,HC:70,G:15} },
+  { comida: "Snack tarde", tipo:"descanso", francisco: "Manzana 150g · Almendras 15g", macrosF:{kcal:165,P:4,HC:20,G:8}, isabel: "Yogur desnatado 125g · Nueces 10g", macrosI:{kcal:140,P:6,HC:12,G:8} },
+  { comida: "Cena", tipo:"descanso", francisco: "Lomo cerdo 180g · Calabacín 250g · Patata 200g · AOVE 10ml", macrosF:{kcal:435,P:40,HC:35,G:12}, isabel: "Lomo 140g · Calabacín 200g · Patata 160g · AOVE 10ml", macrosI:{kcal:330,P:30,HC:28,G:11} }
+],
+"Sábado (Entreno)": [
+  { comida: "Desayuno", tipo:"entreno", francisco: "Queso batido 0% 200g · Avena 50g · Kiwi 150g", macrosF:{kcal:410,P:35,HC:60,G:6}, isabel: "Yogur 150g · Avena 35g · Kiwi 120g", macrosI:{kcal:320,P:19,HC:44,G:4} },
+  { comida: "Snack mañana", tipo:"entreno", francisco: "Pan integral 60g · Jamón cocido 70g", macrosF:{kcal:280,P:23,HC:30,G:7}, isabel: "Pan integral 50g · Jamón cocido 60g", macrosI:{kcal:235,P:20,HC:25,G:5} },
+  { comida: "Comida", tipo:"entreno", francisco: "Lomo cerdo 200g · Arroz 65g · Pimiento rojo 120g · AOVE 10ml", macrosF:{kcal:640,P:52,HC:62,G:18}, isabel: "Lomo 160g · Arroz 55g · Pimiento 100g · AOVE 10ml", macrosI:{kcal:520,P:40,HC:50,G:15} },
+  { comida: "Batido post", tipo:"entreno", francisco: "Leche 200ml · Whey 30g · Crema arroz 40g", macrosF:{kcal:332,P:27,HC:36,G:7}, isabel: "Leche 150ml · Whey 30g · Crema arroz 30g", macrosI:{kcal:277,P:24,HC:27,G:6} },
+  { comida: "Cena", tipo:"entreno", francisco: "Tortilla patatas Hacendado 200g · Ensalada 150g · AOVE 5ml", macrosF:{kcal:345,P:16,HC:32,G:17}, isabel: "Tortilla 150g · Ensalada 120g · AOVE 5ml", macrosI:{kcal:280,P:12,HC:24,G:14} }
+],
+"Domingo (Descanso)": [
+  { comida: "Desayuno", tipo:"descanso", francisco: "Queso batido 0% 200g · Pan integral 70g · Mermelada light 15g", macrosF:{kcal:360,P:28,HC:50,G:5}, isabel: "Yogur 150g · Pan integral 60g · Mermelada light 10g", macrosI:{kcal:300,P:15,HC:42,G:4} },
+  { comida: "Snack mañana", tipo:"descanso", francisco: "Mandarinas 160g · Jamón cocido 60g", macrosF:{kcal:190,P:13,HC:24,G:3}, isabel: "Mandarina 160g · Jamón cocido 50g", macrosI:{kcal:170,P:12,HC:22,G:2} },
+  { comida: "Comida", tipo:"descanso", francisco: "Pasta 80g · Atún 80g · Huevo 1 · Tomate 150g · AOVE 10ml", macrosF:{kcal:640,P:40,HC:80,G:18}, isabel: "Pasta 60g · Atún 60g · Huevo 1 · Tomate 120g · AOVE 10ml", macrosI:{kcal:520,P:30,HC:60,G:16} },
+  { comida: "Snack tarde", tipo:"descanso", francisco: "Manzana 150g · Almendras 15g", macrosF:{kcal:165,P:4,HC:20,G:8}, isabel: "Yogur 125g · Almendras 10g", macrosI:{kcal:140,P:7,HC:10,G:7} },
+  { comida: "Cena", tipo:"descanso", francisco: "Huevos 3 · Atún 60g · Tomate 150g · Pan integral 40g · AOVE 5ml", macrosF:{kcal:455,P:40,HC:30,G:20}, isabel: "Huevos 2 · Atún 50g · Tomate 120g · Pan 30g · AOVE 5ml", macrosI:{kcal:380,P:29,HC:22,G:15} }
+]
+};
+
+// ------ Renderizado ------
+function renderDays() {
+  const daySelector = document.getElementById("daySelector");
+  daySelector.innerHTML = "";
+  Object.keys(menu).forEach((day, index) => {
+    const btn = document.createElement("button");
+    btn.textContent = day;
+    if (index === 0) btn.classList.add("active");
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".day-selector button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderMenu(day);
+    });
+    daySelector.appendChild(btn);
+  });
+}
+
+function renderMenu(day) {
+  const menuContent = document.getElementById("menuContent");
+  menuContent.innerHTML = "";
+
+  // tarjetas de comidas
+  menu[day].forEach(m => {
+    const div = document.createElement("div");
+    div.className = `meal ${m.tipo}`;
+    div.innerHTML = `
+      <div class="title">${m.comida}</div>
+      <table>
+        <tr><th>Francisco</th><td>${m.francisco}</td></tr>
+        <tr><th>Macros</th><td>${m.macrosF.kcal} kcal · P ${m.macrosF.P} g · HC ${m.macrosF.HC} g · G ${m.macrosF.G} g</td></tr>
+        <tr><th>Isabel</th><td>${m.isabel}</td></tr>
+        <tr><th>Macros</th><td>${m.macrosI.kcal} kcal · P ${m.macrosI.P} g · HC ${m.macrosI.HC} g · G ${m.macrosI.G} g</td></tr>
+      </table>
+    `;
+    menuContent.appendChild(div);
+  });
+
+  // totales diarios
+  const totalsF = menu[day].reduce((acc, m) => ({
+    kcal: acc.kcal + (m.macrosF?.kcal || 0),
+    P: acc.P + (m.macrosF?.P || 0),
+    HC: acc.HC + (m.macrosF?.HC || 0),
+    G: acc.G + (m.macrosF?.G || 0)
+  }), {kcal:0,P:0,HC:0,G:0});
+
+  const totalsI = menu[day].reduce((acc, m) => ({
+    kcal: acc.kcal + (m.macrosI?.kcal || 0),
+    P: acc.P + (m.macrosI?.P || 0),
+    HC: acc.HC + (m.macrosI?.HC || 0),
+    G: acc.G + (m.macrosI?.G || 0)
+  }), {kcal:0,P:0,HC:0,G:0});
+
+  const totalesDiv = document.createElement("div");
+  totalesDiv.className = "totales";
+  totalesDiv.innerHTML = `
+    <h3>Totales del día</h3>
+    <p><strong>Francisco:</strong> ${totalsF.kcal} kcal · P ${totalsF.P} g · HC ${totalsF.HC} g · G ${totalsF.G} g</p>
+    <p><strong>Isabel:</strong> ${totalsI.kcal} kcal · P ${totalsI.P} g · HC ${totalsI.HC} g · G ${totalsI.G} g</p>
+  `;
+  menuContent.appendChild(totalesDiv);
+}
+
+// iniciar
+document.addEventListener("DOMContentLoaded", () => {
+  renderDays();
+  renderMenu(Object.keys(menu)[0]);
+});
+</script>
+
+</body>
+</html>
